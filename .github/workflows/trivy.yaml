@@ -1,0 +1,37 @@
+name: DevSecOps - Trivy SCA Dependency Scan
+ 
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+ 
+permissions:
+  contents: read
+  security-events: write # Permet d'importer les alertes SARIF dans GitHub Security
+ 
+jobs:
+  trivy-sca:
+    name: Trivy SCA Quality Gate
+    runs-on: ubuntu-latest
+ 
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+ 
+      - name: Run Trivy Vulnerability Scanner in FS (Filesystem) mode
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: "fs"
+          scan-ref: "."
+          format: "sarif"
+          output: "trivy-results.sarif"
+          severity: "HIGH,CRITICAL"
+          exit-code: "1" # Code de sortie 1 = fait échouer le job si une faille HIGH/CRITICAL est détectée
+          ignore-unfixed: true # Ne bloque pas s'il n'existe aucun correctif officiel (évite de paralyser les équipes sans solution)
+ 
+      - name: Upload Trivy SARIF report to GitHub Security
+        uses: github/codeql-action/upload-sarif@v3
+        if: always() # Publie le rapport même si Trivy a échoué
+        with:
+          sarif_file: "trivy-results.sarif"
