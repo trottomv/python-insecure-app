@@ -1,0 +1,8 @@
+# Format attendu : ID de CVE avec justification obligatoire
+
+# CVE-2021-33503 : ReDoS dans urllib3
+# Justification AppSec : le parsing d'URL vulnerable n'est invoque que sur des
+# endpoints de diagnostic internes sans exposition directe a Internet (reachability nulle).
+# Date d'expiration de l'exception : 2026-12-31
+# Revue par : Security Champion ESIEA
+CVE-2021-33503 exp:2026-12-31
